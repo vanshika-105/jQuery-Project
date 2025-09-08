@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Event Registration Portal</title>
+
+  <!-- jQuery & jQuery UI -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: #000; /* Black background */
+      color: #fff;
+    }
+    header {
+      background: linear-gradient(90deg, #ff0080, #7928ca);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    main {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 15px;
+      box-shadow: 0 3px 15px rgba(255,255,255,0.2);
+    }
+    h2 {
+      margin-bottom: 15px;
+      text-align: center;
+      color: #ffcc00;
+    }
+    form label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    form input, form select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+      border: none;
+      border-radius: 5px;
+    }
+    .error {
+      color: #ff4d4d;
+      font-size: 0.9em;
+      display: none;
+    }
+    button {
+      background: linear-gradient(90deg, #ff0080, #7928ca);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff0080;
+    }
+    #participantsTable {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    #participantsTable th, #participantsTable td {
+      border: 1px solid #444;
+      padding: 10px;
+      text-align: center;
+    }
+    #participantsTable th {
+      background: #ff0080;
+      color: white;
+    }
+    .search-box {
+      margin: 15px 0;
+      padding: 10px;
+      width: 100%;
+      border-radius: 5px;
+      border: none;
+    }
+    /* Modal */
+    #confirmationModal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+    }
+    #modalContent {
+      background: #111;
+      width: 400px;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      color: #fff;
+      box-shadow: 0 0 20px #ff0080;
+    }
+    #modalContent button {
+      margin: 10px;
+    }
+    /* Accordion/Tabs */
+    #faq { margin-top: 20px; }
+    .box {
+      width: 200px; height: 100px;
+      background: #ffcc00;
+      margin: 20px auto;
+      line-height: 100px;
+      text-align: center;
+      font-weight: bold;
+      display: none;
+      border-radius: 10px;
+      box-shadow: 0 0 15px #ffcc00;
+    }
+    /* Animated Banner */
+    .banner {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 22px;
+      font-weight: bold;
+      color: #ff4dff;
+      animation: blink 2s infinite, glow 2s alternate infinite;
+    }
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff4dff; }
+      to { text-shadow: 0 0 20px #ff0080, 0 0 30px #7928ca; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    Smart Event Registration Portal
+  </header>
+
+  <!-- Animated Banner -->
+  <div class="banner">✨ Register Early! Don’t forget to register 🚀</div>
+
+  <main>
+    <!-- Tabs -->
+    <div id="tabs">
+      <ul>
+        <li><a href="#register">Register</a></li>
+        <li><a href="#participants">Participants</a></li>
+        <li><a href="#about">About Event</a></li>
+      </ul>
+
+      <!-- Registration Form -->
+      <div id="register">
+        <h2>Register for Event</h2>
+        <form id="eventForm">
+          <label>Full Name</label>
+          <input type="text" id="name">
+          <span class="error" id="nameError">Enter at least 3 characters</span>
+
+          <label>Email</label>
+          <input type="text" id="email">
+          <span class="error" id="emailError">Enter a valid email</span>
+
+          <label>Password</label>
+          <input type="password" id="password">
+          <span class="error" id="passwordError">Min 6 characters</span>
+
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword">
+          <span class="error" id="confirmPasswordError">Passwords don’t match</span>
+
+          <label>Phone Number</label>
+          <input type="text" id="phone">
+          <span class="error" id="phoneError">Enter a valid 10-digit phone</span>
+
+          <label>Date of Event</label>
+          <input type="text" id="eventDate">
+          <span class="error" id="dateError">Pick a date</span>
+
+          <label>Ticket Price Range</label>
+          <div id="priceSlider"></div>
+          <div id="priceValue">₹500 - ₹1500</div>
+
+          <button type="submit">Register</button>
+        </form>
+      </div>
+
+      <!-- Participants Section -->
+      <div id="participants">
+        <h2>Participants List</h2>
+        <input type="text" id="search" class="search-box" placeholder="Search participants...">
+        <table id="participantsTable">
+          <thead>
+            <tr>
+              <th>Name</th><th>Email</th><th>Phone</th><th>Date</th><th>Price Range</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- About Event -->
+      <div id="about">
+        <h2>About This Event</h2>
+        <p>This portal demonstrates all major <b>jQuery functionalities</b> — form validation, UI components, effects, dynamic content and more!</p>
+
+        <div id="faq">
+          <h3>FAQs</h3>
+          <div>
+            <h4>What is this event about?</h4>
+            <p>A sample project to practice jQuery features.</p>
+          </div>
+          <div>
+            <h4>Do I need to pay?</h4>
+            <p>No, this is just a demo portal.</p>
+          </div>
+          <div>
+            <h4>Can I customize this project?</h4>
+            <p>Yes! Modify HTML/CSS/JS as you like.</p>
+          </div>
+        </div>
+
+        <button id="toggleBtn">Toggle Box</button>
+        <button id="fadeBtn">Fade Box</button>
+        <div class="box">Hello jQuery!</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div id="confirmationModal">
+    <div id="modalContent">
+      <h3>Confirm Registration</h3>
+      <p>Do you want to submit the form?</p>
+      <button id="confirmYes">Yes</button>
+      <button id="confirmNo">No</button>
+    </div>
+  </div>
+
+  <script>
+    $(function(){
+      // Tabs + Accordion
+      $("#tabs").tabs();
+      $("#faq").accordion();
+
+      // Datepicker
+      $("#eventDate").datepicker({
+        minDate: 0,
+        dateFormat: "dd-mm-yy"
+      });
+
+      // Price Slider
+      $("#priceSlider").slider({
+        range: true,
+        min: 100,
+        max: 5000,
+        values: [500, 1500],
+        slide: function(e, ui){
+          $("#priceValue").text("₹" + ui.values[0] + " - ₹" + ui.values[1]);
+        }
+      });
+
+      // Form Submit with validation
+      let formData;
+      $("#eventForm").submit(function(e){
+        e.preventDefault();
+        let valid = true;
+
+        // Name
+        if($("#name").val().length < 3){ $("#nameError").show(); valid=false; }
+        else { $("#nameError").hide(); }
+
+        // Email
+        const emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+        if(!$("#email").val().match(emailPattern)){ $("#emailError").show(); valid=false; }
+        else { $("#emailError").hide(); }
+
+        // Password
+        if($("#password").val().length < 6){ $("#passwordError").show(); valid=false; }
+        else { $("#passwordError").hide(); }
+
+        // Confirm Password
+        if($("#confirmPassword").val() !== $("#password").val()){ $("#confirmPasswordError").show(); valid=false; }
+        else { $("#confirmPasswordError").hide(); }
+
+        // Phone
+        if(!$("#phone").val().match(/^[0-9]{10}$/)){ $("#phoneError").show(); valid=false; }
+        else { $("#phoneError").hide(); }
+
+        // Date
+        if($("#eventDate").val() === ""){ $("#dateError").show(); valid=false; }
+        else { $("#dateError").hide(); }
+
+        if(valid){
+          formData = {
+            name: $("#name").val(),
+            email: $("#email").val(),
+            phone: $("#phone").val(),
+            date: $("#eventDate").val(),
+            price: $("#priceValue").text()
+          };
+          $("#confirmationModal").fadeIn();
+        }
+      });
+
+      // Modal confirm
+      $("#confirmYes").click(function(){
+        $("#participantsTable tbody").append(
+          `<tr>
+            <td>${formData.name}</td>
+            <td>${formData.email}</td>
+            <td>${formData.phone}</td>
+            <td>${formData.date}</td>
+            <td>${formData.price}</td>
+          </tr>`
+        );
+        $("#confirmationModal").fadeOut();
+        $("#eventForm")[0].reset();
+      });
+      $("#confirmNo").click(function(){
+        $("#confirmationModal").fadeOut();
+      });
+
+      // Search Filter
+      $("#search").keyup(function(){
+        let value = $(this).val().toLowerCase();
+        $("#participantsTable tbody tr").filter(function(){
+          $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+      });
+
+      // Effects
+      $("#toggleBtn").click(function(){ $(".box").slideToggle("slow"); });
+      $("#fadeBtn").click(function(){ $(".box").fadeToggle("slow"); });
+    });
+  </script>
+</body>
+</html>
